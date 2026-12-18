@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏王日文效果注音工具</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-badge">振</span>
+        <div>
+          <h1>游戏王日文效果注音工具</h1>
+          <p class="subtitle">自动生成 OCG 规范 <code>[漢(かん)]</code> / <code>[L(リンク)]</code> / <code>[罠(トラップ)]</code> 注音</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sample-link" class="btn btn-ghost" title="载入连接怪兽示例">连接示例</button>
+        <button id="btn-sample-ocg" class="btn btn-ghost" title="载入同调·罠·表侧表示示例">综合示例</button>
+        <button id="btn-theme" class="btn btn-ghost" title="切换亮色/暗色主题">🌙 暗色</button>
+      </div>
+    </header>
+
+    <section class="options-bar" aria-label="注音选项">
+      <label class="toggle-chip">
+        <input type="checkbox" id="opt-per-char" checked />
+        <span>逐字注音 <code>[攻(こう)][撃(げき)]</code></span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="opt-abbrevs" checked />
+        <span>缩写注音 <code>[L(リンク)]</code> / <code>S</code> / <code>X</code> / <code>P</code> / <code>EX</code></span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="opt-quotes" checked />
+        <span>注音「」内卡名</span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="opt-lp" />
+        <span><code>LP</code> 注音</span>
+      </label>
+      <label class="toggle-chip">
+        <input type="checkbox" id="opt-width" />
+        <span>全角数字/字母转半角</span>
+      </label>
+    </section>
+
+    <main class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>日文原文</h2>
+          <div class="panel-tools">
+            <button id="btn-strip" class="btn btn-sm" title="把输入框中已有的 [漢(かん)] 还原为纯文本">去注音还原</button>
+            <button id="btn-clear" class="btn btn-sm btn-ghost">清空</button>
+          </div>
+        </div>
+        <textarea
+          id="input-text"
+          class="editor"
+          spellcheck="false"
+          placeholder="在此粘贴游戏王日文效果文本，例如：&#10;Lモンスターを含むサイバース族モンスター2体以上&#10;このカード名の②の効果は1ターンに1度しか使用できない。..."
+        ></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>注音结果 <span class="hint-inline">（支持手动微调，下方实时同步预览）</span></h2>
+          <div class="panel-tools">
+            <button id="btn-copy" class="btn btn-sm btn-primary">复制结果</button>
+          </div>
+        </div>
+        <textarea
+          id="output-text"
+          class="editor editor-output"
+          spellcheck="false"
+          placeholder="注音后的 [漢(かん)] 文本将显示在这里..."
+        ></textarea>
+      </div>
+    </main>
+
+    <section class="panel preview-panel">
+      <div class="panel-header">
+        <h2>卡面效果实时预览</h2>
+        <div id="stats-bar" class="stats-bar"></div>
+      </div>
+      <div id="ruby-preview" class="ruby-card-box">
+        <span class="placeholder-text">输入日文效果文本后，这里会以实体卡效果栏样式实时显示振假名预览。</span>
+      </div>
+      <div id="review-alerts" class="review-alerts hidden"></div>
+    </section>
+
+    <section class="panel dict-panel">
+      <div class="panel-header">
+        <div>
+          <h2>自定义词典 <span id="dict-count" class="count-pill">0</span></h2>
+          <p class="panel-sub">优先级最高，适合给 DIY 系列字段或特殊读法注音（如 <code>星月</code> → <code>[星月(ジェミニ)]</code>，<code>白辰</code> → <code>[白(はく)][辰(しん)]</code>）</p>
+        </div>
+      </div>
+      <form id="dict-form" class="dict-form">
+        <input
+          type="text"
+          id="dict-key"
+          class="input-field"
+          placeholder="日文词条（如：星月、白辰）"
+          autocomplete="off"
+        />
+        <input
+          type="text"
+          id="dict-val"
+          class="input-field input-field-wide"
+          placeholder="注音写法（如：[白(はく)][辰(しん)] 或直接填 ジェミニ）"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">添加 / 更新</button>
+      </form>
+      <div id="dict-list" class="dict-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
