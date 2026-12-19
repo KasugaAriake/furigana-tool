@@ -20,6 +20,7 @@ from .ygo_cn2jp import (
     translate_cn_to_jp,
 )
 from .cardmaker_export import (
+    BLANK_PLACEHOLDER_PNG_B64,
     DEFAULT_STUDIO_PACKS_DIR,
     TEMPLATE_POLICIES,
     convert_studio_card,
@@ -43,6 +44,7 @@ __all__ = [
     "load_cn2jp_dict",
     "save_cn2jp_dict",
     "translate_cn_to_jp",
+    "BLANK_PLACEHOLDER_PNG_B64",
     "DEFAULT_STUDIO_PACKS_DIR",
     "TEMPLATE_POLICIES",
     "convert_studio_card",

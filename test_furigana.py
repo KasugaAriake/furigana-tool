@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import os
@@ -17,6 +18,7 @@ from urllib.request import Request, urlopen
 import server as server_mod
 from server import FuriganaRequestHandler
 from ygo_furigana import (
+    BLANK_PLACEHOLDER_PNG_B64,
     DEFAULT_STUDIO_PACKS_DIR,
     FuriganaEngine,
     annotate,
@@ -273,7 +275,8 @@ class TestCN2JPAndCardMaker(unittest.TestCase):
         self.assertEqual(mj["template_index"], 5)
         self.assertNotIn("template", mj)
         self.assertEqual(mj["name"], "测试灵摆")
-        self.assertEqual(mj["image"], "")
+        self.assertEqual(mj["image"], BLANK_PLACEHOLDER_PNG_B64)
+        self.assertTrue(base64.b64decode(mj["image"]).startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertEqual(mj["ATK"], "?")
         self.assertEqual(mj["DEF"], "1500")
         self.assertEqual(mj["extra1"], 9)
@@ -322,7 +325,7 @@ class TestCN2JPAndCardMaker(unittest.TestCase):
                     annotate_quotes=False,
                 )
                 mj = res["maker_json"]
-                self.assertEqual(mj["image"], "")
+                self.assertEqual(mj["image"], BLANK_PLACEHOLDER_PNG_B64)
                 self.assertEqual(mj["name"], card["name"])
                 self.assertEqual(len(mj["cardpass"]), 8)
                 self.assertEqual(res["fallback_hits"], [], f"fallback on {card['name']}")
@@ -503,7 +506,7 @@ class TestCN2JPAndCardMaker(unittest.TestCase):
                     self.assertEqual(len(conv["cards"]), 1)
                     card_item = conv["cards"][0]
                     self.assertEqual(card_item["maker_json"]["name"], "测试吉米奈")
-                    self.assertEqual(card_item["maker_json"]["image"], "")
+                    self.assertEqual(card_item["maker_json"]["image"], BLANK_PLACEHOLDER_PNG_B64)
                     self.assertEqual(card_item["maker_json"]["template_index"], 4)
                     self.assertIn("「キワメテ」", card_item["jp_text"])
 

@@ -6,10 +6,13 @@ exports (`星光之吉米奈.json`, `星月之吉米奈 永恒誓约.json`).
 
 from __future__ import annotations
 
+import base64
 import copy
 import json
 import os
 import re
+import struct
+import zlib
 from typing import Any, Dict, List, Optional, Tuple
 
 from .engine import FuriganaEngine
@@ -71,6 +74,20 @@ TEMPLATE_POLICIES: Dict[str, str] = {
     "series9": "全部使用第9期卡模（template_index=5）",
     "series10": "全部使用第10期卡模（template_index=6）",
 }
+
+def _make_placeholder_png_b64(w: int = 16, h: int = 16, rgba: Tuple[int, int, int, int] = (242, 243, 246, 255)) -> str:
+    """Create a tiny valid RGBA PNG (base64) so YGOCardMaker never crashes on empty image."""
+    def _chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    raw = b"".join(b"\x00" + bytes(rgba) * w for _ in range(h))
+    ihdr = struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    png_bytes = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", zlib.compress(raw)) + _chunk(b"IEND", b"")
+    return base64.b64encode(png_bytes).decode("ascii")
+
+
+# Tiny ~112-byte valid blank PNG placeholder (YGOCardMaker crashes if "image" is "")
+BLANK_PLACEHOLDER_PNG_B64: str = _make_placeholder_png_b64()
 
 # Shared base template matching user's exact gold-title OCG style
 _BASE_COMMON: Dict[str, Any] = {
@@ -160,7 +177,7 @@ _BASE_COMMON: Dict[str, Any] = {
     "text_lineheight_mode": 0,
     "text_line_height": 100,
     "text_letter_spacing": 0,
-    "image": "",
+    "image": BLANK_PLACEHOLDER_PNG_B64,
     "free_text_visible": [False, False, False, False, False],
     "free_text_textFont": [0, 0, 0, 0, 0],
     "free_text_color": ["#000000", "#000000", "#000000", "#000000", "#000000"],
@@ -249,6 +266,7 @@ def convert_studio_card(
     custom_annotated_pend_text: Optional[str] = None,
     custom_name: Optional[str] = None,
     custom_cardpack: Optional[str] = None,
+    image_b64: Optional[str] = None,
     per_char: bool = True,
     annotate_quotes: bool = True,
     annotate_abbrevs: bool = True,
@@ -337,7 +355,7 @@ def convert_studio_card(
     maker["effect_text"] = effect_annotated
     maker["cardpass"] = str(card.get("id", "")).zfill(8)
     maker["cardpack"] = cardpack
-    maker["image"] = ""
+    maker["image"] = BLANK_PLACEHOLDER_PNG_B64 if image_b64 is None else image_b64
 
     # Title base color: white for Spell / Trap / Xyz / Link, black otherwise
     if kind != 0 or (t & (0x800000 | 0x4000000)):
